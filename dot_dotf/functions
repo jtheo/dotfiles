@@ -664,12 +664,15 @@ function coffee() {
   now=$(date +%s)
   endAt=$((addMinutes + now))
   endAtString="$(date -r ${endAt})"
-  clear
-  echo
-  echo "$(date): Starting, coffee will finish at ${endAtString}"
-  figlet -w 200 "Awake for ${waketime} minutes"
-  caffeinate -t ${addMinutes} -d -s
-  echo "$(date): Finished..."
+  while [[ ${waketime} -gt 0 ]]; do
+    clear
+    echo
+    echo "$(date): Starting, coffee will finish at ${endAtString}"
+    figlet -w 200 "Another ${waketime} minutes"
+    caffeinate -t 60 -u -d -s
+    waketime=$((waketime - 1))
+  done
+  echo "$(date): Time flies when you have fun, isn't?"
 }
 
 # function ytmp4() {
