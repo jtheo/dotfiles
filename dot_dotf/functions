@@ -897,6 +897,9 @@ function loadingBar() {
     i=$((i + 1))
     sleep 1
   done
+  if [[ ${2} == "nl" ]]; then
+    echo
+  fi
 }
 
 # k get no ip-100-64-155-19.eu-west-1.compute.internal -o yaml | yq .spec.providerID

@@ -347,7 +347,9 @@ function ghForceCancel() {
     -H "X-GitHub-Api-Version: 2022-11-28" \
     "/repos/itv/${repo}/actions/runs/${runID}/force-cancel"
 }
-
+function dateTime() {
+  printf "%(%Y%m%d-%H%M%S)T" -1
+}
 function ak() {
   local action=${1:-e}
   local role="${PWD##*/}-root"
