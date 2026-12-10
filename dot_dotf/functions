@@ -658,18 +658,52 @@ function mov2gif {
   msg "File converted: ${mov%.mov}.gif"
 }
 
+function minToHuman() {
+  minutes=${1:-0}
+
+  day=1440
+  hour=60
+
+  if [[ ${minutes} -ge ${day} ]]; then
+    ageDay=$((minutes / day))
+    ageHour=$(((minutes - (ageDay * day)) / hour))
+    ageMinutes=$((minutes - (ageDay * day) - (ageHour * hour)))
+    printf "%d days %d hours and %d minutes" "${ageDay}" "${ageHour}" "${ageMinutes}"
+    return
+  fi
+
+  if [[ ${minutes} -ge ${hour} ]]; then
+    ageHour=$((minutes / hour))
+    ageMinutes=$(((minutes - (ageHour * hour))))
+    printf "%d hours and %d minutes" "${ageHour}" "${ageMinutes}"
+    return
+  fi
+
+  printf "%d minutes" "${minutes}"
+}
+
 function coffee() {
+  if ! type caffeinate &>/dev/null; then
+    echo "No caffeinate, are you on a mac?"
+  fi
   waketime=${1:-480}
   addMinutes=$((60 * waketime))
   now=$(date +%s)
   endAt=$((addMinutes + now))
   endAtString="$(date -r ${endAt})"
+  endAtString="$(date -r ${endAt} '+%H:%M of %A %d %B %Y')"
+  while [[ ${waketime} -gt 0 ]]; do
+    clear
+    echo
+    echo "$(date): Starting, coffee will finish at ${endAtString}"
+    # figlet -w 200 "Another ${waketime} minutes"
+    echo
+    printf "Still %s " "$(minToHuman ${waketime})"
+    caffeinate -t 60 -u -d -s
+    waketime=$((waketime - 1))
+  done
   clear
-  echo
-  echo "$(date): Starting, coffee will finish at ${endAtString}"
-  figlet -w 200 "Awake for ${waketime} minutes"
-  caffeinate -t ${addMinutes} -d -s
-  echo "$(date): Finished..."
+  echo "$(date): Time flies when you have fun, isn't?"
 }
 
 # function ytmp4() {
@@ -792,7 +826,7 @@ function ghForceCancel() {
   repo=${1}
   runID=${2}
   if [[ -z ${repo} ]] || [[ -z ${runID} ]]; then
-    err "I need a owner/repo and the runID"
+    err "I need a owner/repo and the runID, example: ghForceCancel jtheo/doftiles 1234567890"
   fi
   gh api \
     --method POST \

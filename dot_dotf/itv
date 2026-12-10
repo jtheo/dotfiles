@@ -339,7 +339,7 @@ function ghForceCancel() {
   repo=${1}
   runID=${2}
   if [[ -z ${repo} ]] || [[ -z ${runID} ]]; then
-    err "I need a owner/repo and the runID"
+    err "I need a repo and the runID"
   fi
   gh api \
     --method POST \
